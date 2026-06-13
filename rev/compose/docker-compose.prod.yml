@@ -1,0 +1,81 @@
+services:
+
+  app:
+    image: task-manager:1.0.0
+
+    container_name: task-manager-app
+
+    restart: unless-stopped
+
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+      redis:
+        condition: service_healthy
+
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+    networks:
+      - backend-network
+
+
+  postgres:
+    image: postgres:16
+
+    container_name: task-manager-postgres
+
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: task_manager
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+
+    volumes:
+      - postgres-prod-data:/var/lib/postgresql/data
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+    networks:
+      - backend-network
+
+
+  redis:
+    image: redis:7-alpine
+
+    container_name: task-manager-redis
+
+    restart: unless-stopped
+
+    volumes:
+      - redis-data:/data
+
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+    networks:
+      - backend-network
+
+
+volumes:
+  postgres-prod-data:
+  redis-data:
+
+
+networks:
+  backend-network:

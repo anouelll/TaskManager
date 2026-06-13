@@ -1,0 +1,14 @@
+target/
+.git/
+.idea/
+.vscode/
+*.iml
+*.log
+*.swp
+*.swo
+.DS_Store
+.env
+.env.*
+node_modules/
+dist/
+build/
